@@ -49,6 +49,21 @@ vim.ui.select = function(items, opts, on_choice)
         end,
       }),
       sorter = require('telescope.config').values.generic_sorter({}),
+      -- Results are one line each, so show the full (uncropped) entry here.
+      previewer = require('telescope.previewers').new_buffer_previewer({
+        title = 'Tag',
+        define_preview = function(self, entry)
+          local m = entry.value
+          local lines = { 'tag:  ' .. m.tag, 'file: ' .. m.file, 'cmd:  ' .. m.cmd }
+          if m.extra then
+            -- One field per line; split before each "name:" so values may contain spaces.
+            local fields = m.extra:gsub(' (%w+:)', '\n%1')
+            vim.list_extend(lines, vim.split(fields, '\n'))
+          end
+          vim.api.nvim_buf_set_lines(self.state.bufnr, 0, -1, false, lines)
+          vim.wo[self.state.winid].wrap = true
+        end,
+      }),
       attach_mappings = function(bufnr)
         actions.select_default:replace(function()
           local entry = state.get_selected_entry()
