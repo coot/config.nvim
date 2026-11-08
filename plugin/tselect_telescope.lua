@@ -29,7 +29,8 @@ vim.ui.select = function(items, opts, on_choice)
         entry_maker = function(m)
           return {
             value = m,
-            ordinal = m.tag .. ' ' .. m.file,
+            -- Match on everything shown: kind, tag, file and the extra fields.
+            ordinal = table.concat({ m.kind or '', m.tag, m.file, m.extra or '' }, ' '),
             display = function()
               local head = ('%s %s '):format(m.pri, pad(m.kind or '', 4))
               local tag = pad(m.tag, taglen)
