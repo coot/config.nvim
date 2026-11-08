@@ -10,6 +10,16 @@ vim.ui.select = function(items, opts, on_choice)
   local function pad(s, width)
     return s .. (' '):rep(width - vim.api.nvim_strwidth(s))
   end
+  -- "#{lnum}" from a numeric cmd or a "line:" field, else "#/{pattern}/" from a search cmd.
+  local function location(m)
+    local lnum = m.cmd:match('^%d+$') or (m.extra and m.extra:match('%f[%w]line:(%d+)'))
+    if lnum then
+      return '#' .. lnum
+    elseif m.cmd:match('^[/?]') then
+      return '#' .. m.cmd
+    end
+    return ''
+  end
   -- Column widths: just wide enough for the widest value, plus one space.
   local prilen, kindlen, taglen = 0, 0, 0
   local cur -- index of the current tag match, if any
@@ -42,6 +52,9 @@ vim.ui.select = function(items, opts, on_choice)
                 { { #head, #head + #m.tag }, 'Title' },
                 { { #head + #tag, #s }, 'Directory' },
               } 
+              local loc = location(m)
+              hl[#hl + 1] = { { #s, #s + #loc }, 'Number' }
+              s = s .. loc
               if m.extra then
                 hl[#hl + 1] = { { #s + 1, #s + 1 + #m.extra }, 'ModeMsg' }
                 s = s .. ' ' .. m.extra
