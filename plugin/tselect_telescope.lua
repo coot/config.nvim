@@ -10,10 +10,13 @@ vim.ui.select = function(items, opts, on_choice)
   local function pad(s, width)
     return s .. (' '):rep(width - vim.api.nvim_strwidth(s))
   end
-  local taglen = 18
+  -- Column widths: just wide enough for the widest value, plus one space.
+  local prilen, kindlen, taglen = 0, 0, 0
   local cur -- index of the current tag match, if any
   for i, m in ipairs(items) do
-    taglen = math.max(taglen, vim.api.nvim_strwidth(m.tag) + 2)
+    prilen = math.max(prilen, vim.api.nvim_strwidth(m.pri) + 1)
+    kindlen = math.max(kindlen, m.kind and vim.api.nvim_strwidth(m.kind) + 1 or 0)
+    taglen = math.max(taglen, vim.api.nvim_strwidth(m.tag) + 1)
     if m.cur then
       cur = i
     end
@@ -32,7 +35,7 @@ vim.ui.select = function(items, opts, on_choice)
             -- Match on everything shown: kind, tag, file and the extra fields.
             ordinal = table.concat({ m.kind or '', m.tag, m.file, m.extra or '' }, ' '),
             display = function()
-              local head = ('%s %s '):format(m.pri, pad(m.kind or '', 4))
+              local head = pad(m.pri, prilen) .. pad(m.kind or '', kindlen)
               local tag = pad(m.tag, taglen)
               local s = head .. tag .. m.file
               local hl = {
