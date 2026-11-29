@@ -1,5 +1,17 @@
 " STATUS LINE:
 
+let s:gitstatus = v:true
+
+fun! UpdateGitStatus()
+  let s:gitstatus = empty(system("git status --no-optional-locks --porcelain --ignore-submodules=dirty 2>/dev/null"))
+endfun
+
+augroup GitStatus
+  au!
+  au BufEnter,BufWritePost,FocusGained,ShellCmdPost * call UpdateGitStatus()
+  au User FugitiveChanged call UpdateGitStatus()
+augroup END
+
 fun GitStatus()
   if &filetype == "toggleterm"
     return ""
@@ -13,11 +25,9 @@ fun GitStatus()
 
   let sign = branch
   let head = systemlist("git rev-parse --abbrev-ref HEAD")[0]
-  let status = 1
   if head =~ '^fatal: '
     let head = ""
   else
-    let status = empty(system("git status --porcelain --ignore-submodules=dirty 2>/dev/null"))
     let tags   = systemlist("git tag --points-at=HEAD")
     let dir    = fnamemodify(systemlist("git rev-parse --show-toplevel")[0], ":t")
 
@@ -51,7 +61,7 @@ fun GitStatus()
   endif
 
   if !empty(head)
-    return " " . (status ? clean : dirty) . " " . sign . head . " "
+    return " " . (s:gitstatus ? clean : dirty) . " " . sign . head . " "
   else
     return ""
   endif
