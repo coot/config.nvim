@@ -335,7 +335,7 @@ require('lazy').setup({
     end,
   },
   'coot/haskell-vim-scripts',
-  'coot/vim-agda-integration',
+  { 'coot/vim-agda-integration', branch = 'nvim' },
   'junegunn/vim-easy-align',
   {
       'pwntester/octo.nvim',
